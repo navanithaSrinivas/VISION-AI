@@ -3,6 +3,9 @@
 An AI-powered computer vision application built using YOLO11, OpenCV and Streamlit. VISION.AI detects objects in images and videos, tracks objects across video frames, and provides visual analytics and downloadable reports.
 
 ## Features
+## Application Preview
+
+![VISION.AI Dashboard](screenshots/dashboard.png)
 
 - **Image Detection:** Detect and classify multiple objects in uploaded images.
 - **Video Detection:** Process uploaded videos and annotate detected objects.
