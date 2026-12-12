@@ -1,10 +1,9 @@
 
 import streamlit as st
 import pandas as pd
-from history import create_table, save_history, get_history, clear_history
-
-create_table()
 from PIL import Image
+
+from history import create_table, save_history, get_history, clear_history
 from detector import detect_objects, detect_video
 
 
@@ -19,6 +18,8 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+create_table()
+
 
 # ==========================================
 # 2. SESSION STATE
@@ -31,7 +32,8 @@ defaults = {
     "video_result": None,
     "video_detections": None,
     "video_frames": 0,
-    "video_filename": None
+    "video_filename": None,
+    "main_navigation": "Overview"
 }
 
 for key, value in defaults.items():
@@ -40,7 +42,26 @@ for key, value in defaults.items():
 
 
 # ==========================================
-# 3. INDUSTRIAL UI DESIGN
+# 3. NAVIGATION FUNCTION
+# ==========================================
+
+page_options = [
+    "Overview",
+    "Image Detection",
+    "Video Detection",
+    "Analytics",
+    "Detection History",
+    "About Project"
+]
+
+
+def navigate_to(target):
+    """Change the sidebar navigation selection."""
+    st.session_state["main_navigation"] = target
+
+
+# ==========================================
+# 4. INDUSTRIAL UI DESIGN
 # ==========================================
 
 st.markdown("""
@@ -345,7 +366,7 @@ hr {
 
 
 # ==========================================
-# 4. SIDEBAR NAVIGATION
+# 5. SIDEBAR NAVIGATION
 # ==========================================
 
 with st.sidebar:
@@ -367,37 +388,27 @@ with st.sidebar:
         unsafe_allow_html=True
     )
 
-    page_options = [
-    "Overview",
-    "Image Detection",
-    "Video Detection",
-    "Analytics",
-    "Detection History",
-    "About Project"
-    ]
-
-    if "overview_target" in st.session_state:
-         default_page = st.session_state.pop("overview_target")
-    else:
-         default_page = "Overview"
-
+    # One controlled navigation widget.
     page = st.radio(
-         "Navigation",
-         page_options,
-         index=page_options.index(default_page),
-         label_visibility="collapsed"
-   )
+        "Navigation",
+        page_options,
+        key="main_navigation",
+        label_visibility="collapsed"
+    )
 
     st.divider()
 
     st.markdown("""
     <div style="background:#20291f;padding:15px;border-radius:8px;">
-        <div style="color:#a6ed58;font-size:10px;
-                    letter-spacing:1px;">SYSTEM STATUS</div>
-        <div style="color:#dce7d5;font-size:13px;
-                    margin-top:9px;">● Detection Engine Ready</div>
-        <div style="color:#83917c;font-size:10px;
-                    margin-top:5px;">YOLO11N // OPENCV</div>
+        <div style="color:#a6ed58;font-size:10px;letter-spacing:1px;">
+            SYSTEM STATUS
+        </div>
+        <div style="color:#dce7d5;font-size:13px;margin-top:9px;">
+            ● Detection Engine Ready
+        </div>
+        <div style="color:#83917c;font-size:10px;margin-top:5px;">
+            YOLO11N // OPENCV
+        </div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -410,7 +421,7 @@ with st.sidebar:
 
 
 # ==========================================
-# 5. REUSABLE HEADER
+# 6. REUSABLE PAGE HEADER
 # ==========================================
 
 def page_header(tag, heading, description):
@@ -425,10 +436,8 @@ def page_header(tag, heading, description):
 
 
 # ==========================================
-# 6. OVERVIEW PAGE
+# 7. OVERVIEW PAGE
 # ==========================================
-
-
 
 if page == "Overview":
 
@@ -441,12 +450,14 @@ if page == "Overview":
         border: 1px solid #39443c;
         margin-bottom: 25px;
     }
+
     .hero-label {
         color: #b6f36b;
         font-size: 12px;
         letter-spacing: 3px;
         font-weight: 700;
     }
+
     .hero-title {
         color: #f3f5ef;
         font-size: 48px;
@@ -454,21 +465,17 @@ if page == "Overview":
         line-height: 1.1;
         margin: 15px 0;
     }
+
     .hero-title span {
         color: #b6f36b;
     }
+
     .hero-desc {
         color: #a6afa7;
         font-size: 16px;
         max-width: 650px;
     }
-    .section-label {
-        color: #b6f36b;
-        font-size: 12px;
-        letter-spacing: 2px;
-        font-weight: 700;
-        margin-bottom: 12px;
-    }
+
     .launch-card {
         background: #1b211d;
         border: 1px solid #343e36;
@@ -476,31 +483,37 @@ if page == "Overview":
         padding: 22px;
         min-height: 155px;
     }
+
     .launch-icon {
         font-size: 27px;
         margin-bottom: 12px;
     }
+
     .launch-title {
         color: #f0f3ed;
         font-size: 19px;
         font-weight: 700;
     }
+
     .launch-desc {
         color: #9ba69d;
         font-size: 13px;
         margin-top: 8px;
     }
+
     .status-card {
         background: #1b211d;
         border: 1px solid #343e36;
         padding: 18px;
         border-radius: 14px;
     }
+
     .status-value {
         color: #b6f36b;
         font-size: 23px;
         font-weight: 800;
     }
+
     .status-caption {
         color: #9ba69d;
         font-size: 12px;
@@ -529,8 +542,10 @@ if page == "Overview":
 
     total_detections = image_total + video_total
 
-    st.markdown('<div class="section-label">SYSTEM OVERVIEW</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-label">SYSTEM OVERVIEW</div>',
+        unsafe_allow_html=True
+    )
 
     c1, c2, c3 = st.columns(3)
 
@@ -560,8 +575,10 @@ if page == "Overview":
 
     st.write("")
 
-    st.markdown('<div class="section-label">WORKSPACE MODULES</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-label">WORKSPACE MODULES</div>',
+        unsafe_allow_html=True
+    )
 
     col1, col2, col3 = st.columns(3)
 
@@ -576,9 +593,13 @@ if page == "Overview":
         </div>
         """, unsafe_allow_html=True)
 
-        if st.button("OPEN IMAGE LAB", key="overview_image", use_container_width=True):
-            st.session_state["overview_target"] = "Image Detection"
-            st.rerun()
+        st.button(
+            "OPEN IMAGE LAB",
+            key="overview_image",
+            use_container_width=True,
+            on_click=navigate_to,
+            args=("Image Detection",)
+        )
 
     with col2:
         st.markdown("""
@@ -591,9 +612,13 @@ if page == "Overview":
         </div>
         """, unsafe_allow_html=True)
 
-        if st.button("OPEN VIDEO LAB", key="overview_video", use_container_width=True):
-            st.session_state["overview_target"] = "Video Detection"
-            st.rerun()
+        st.button(
+            "OPEN VIDEO LAB",
+            key="overview_video",
+            use_container_width=True,
+            on_click=navigate_to,
+            args=("Video Detection",)
+        )
 
     with col3:
         st.markdown("""
@@ -606,14 +631,20 @@ if page == "Overview":
         </div>
         """, unsafe_allow_html=True)
 
-        if st.button("OPEN ANALYTICS", key="overview_analytics", use_container_width=True):
-            st.session_state["overview_target"] = "Analytics"
-            st.rerun()
+        st.button(
+            "OPEN ANALYTICS",
+            key="overview_analytics",
+            use_container_width=True,
+            on_click=navigate_to,
+            args=("Analytics",)
+        )
 
     st.write("")
 
-    st.markdown('<div class="section-label">TECHNOLOGY STACK</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-label">TECHNOLOGY STACK</div>',
+        unsafe_allow_html=True
+    )
 
     t1, t2, t3 = st.columns(3)
 
@@ -634,12 +665,17 @@ if page == "Overview":
     st.markdown("**SYSTEM ACTIVITY**")
 
     if total_detections > 0:
-        st.success(f"Detection data available: {total_detections} objects detected.")
+        st.success(
+            f"Detection data available: {total_detections} objects detected."
+        )
     else:
-        st.info("No detection activity yet. Start by opening Image Lab or Video Lab.")
+        st.info(
+            "No detection activity yet. Start by opening Image Lab or Video Lab."
+        )
+
 
 # ==========================================
-# 7. IMAGE DETECTION PAGE
+# 8. IMAGE DETECTION PAGE
 # ==========================================
 
 elif page == "Image Detection":
@@ -680,15 +716,20 @@ elif page == "Image Detection":
 
             with st.spinner("YOLO11 is processing the image..."):
 
-                result_image, detections = detect_objects(image)
+                try:
+                    result_image, detections = detect_objects(image)
 
-                st.session_state.image_result = result_image
-                st.session_state.image_detections = detections
-                save_history(
-                 "Image",
-                 uploaded_image.name,
-                 detections
-            )
+                    st.session_state.image_result = result_image
+                    st.session_state.image_detections = detections
+
+                    save_history(
+                        "Image",
+                        uploaded_image.name,
+                        detections
+                    )
+
+                except Exception as error:
+                    st.error(f"Image processing failed: {error}")
 
         if st.session_state.image_result is not None:
 
@@ -741,9 +782,7 @@ elif page == "Image Detection":
 
                 with left:
                     st.markdown("**OBJECT DISTRIBUTION**")
-                    st.bar_chart(
-                        detections["Object"].value_counts()
-                    )
+                    st.bar_chart(detections["Object"].value_counts())
 
                 with right:
                     st.markdown("**EXPORT RESULTS**")
@@ -770,7 +809,7 @@ elif page == "Image Detection":
 
 
 # ==========================================
-# 8. VIDEO DETECTION PAGE
+# 9. VIDEO DETECTION PAGE
 # ==========================================
 
 elif page == "Video Detection":
@@ -804,35 +843,30 @@ elif page == "Video Detection":
 
         st.video(video_bytes)
 
-        st.caption(
-            "Prototype processing limit: first 20 seconds."
-        )
+        st.caption("Full video processing enabled.")
 
         if st.button("◈ ANALYZE VIDEO", key="video_button"):
 
-            with st.spinner(
-                "YOLO11 is analyzing video frames..."
-            ):
+            with st.spinner("YOLO11 is analyzing video frames..."):
 
                 try:
-
-                    processed_video, detections, frames = (
-                        detect_video(video_bytes)
+                    processed_video, detections, frames = detect_video(
+                        video_bytes
                     )
 
                     st.session_state.video_result = processed_video
                     st.session_state.video_detections = detections
                     st.session_state.video_frames = frames
+
                     save_history(
-                         "Video",
-                         uploaded_video.name,
-                         detections
-                   )
+                        "Video",
+                        uploaded_video.name,
+                        detections
+                    )
 
                 except Exception as error:
                     st.error(f"Video processing failed: {error}")
 
-        
         if st.session_state.video_result is not None:
 
             processed_video = st.session_state.video_result
@@ -842,89 +876,36 @@ elif page == "Video Detection":
             st.divider()
 
             st.markdown(
-                '<div class="section-label">TRACKING OUTPUT</div>',
+                '<div class="section-label">PROCESSED VIDEO OUTPUT</div>',
                 unsafe_allow_html=True
             )
 
-            st.success("Object detection and tracking completed.")
+            st.success("Video analysis completed successfully.")
 
-            st.video(processed_video, format="video/mp4")
-
-            # Tracking statistics
-
-            total_detections = len(detections)
-
-            tracked_data = detections.dropna(
-                subset=["Tracking ID"]
+            st.video(
+                processed_video,
+                format="video/mp4"
             )
 
-            unique_tracks = tracked_data["Tracking ID"].nunique()
+            a, b, c = st.columns(3)
 
-            avg_confidence = (
-                detections["Confidence"].mean()
+            a.metric("FRAMES PROCESSED", frames)
+
+            b.metric("TOTAL DETECTIONS", len(detections))
+
+            categories = (
+                detections["Object"].nunique()
                 if not detections.empty else 0
             )
 
-            a, b, c, d = st.columns(4)
-
-            a.metric("FRAMES PROCESSED", frames)
-            b.metric("TOTAL DETECTIONS", total_detections)
-            c.metric("UNIQUE TRACKED OBJECTS", unique_tracks)
-            d.metric("AVG CONFIDENCE", f"{avg_confidence:.2f}%")
-
-            st.divider()
+            c.metric("OBJECT CATEGORIES", categories)
 
             if not detections.empty:
 
-                st.markdown("### TRACKING SUMMARY")
-
-                track_summary = (
-                    tracked_data.groupby(
-                        ["Tracking ID", "Object"]
-                    )
-                    .agg(
-                        Frames_Visible=("Frame", "nunique"),
-                        Average_Confidence=("Confidence", "mean")
-                    )
-                    .reset_index()
+                st.markdown(
+                    '<div class="section-label">FRAME ANALYSIS</div>',
+                    unsafe_allow_html=True
                 )
-
-                track_summary["Average_Confidence"] = (
-                    track_summary["Average_Confidence"].round(2)
-                )
-
-                st.dataframe(
-                    track_summary,
-                    use_container_width=True,
-                    hide_index=True
-                )
-
-                st.divider()
-
-                st.markdown("### OBJECT TRACKING DISTRIBUTION")
-
-                left, right = st.columns(2)
-
-                with left:
-                    st.markdown("**OBJECT COUNTS**")
-                    st.bar_chart(
-                        detections["Object"].value_counts()
-                    )
-
-                with right:
-                    st.markdown("**TRACKS BY OBJECT TYPE**")
-                    if not tracked_data.empty:
-                        st.bar_chart(
-                            track_summary.groupby("Object")[
-                                "Tracking ID"
-                            ].nunique()
-                        )
-                    else:
-                        st.info("No tracking IDs were assigned.")
-
-                st.divider()
-
-                st.markdown("### FRAME-BY-FRAME RECORDS")
 
                 st.dataframe(
                     detections,
@@ -932,35 +913,31 @@ elif page == "Video Detection":
                     hide_index=True
                 )
 
-                st.markdown("### EXPORT REPORTS")
+                left, right = st.columns(2)
 
-                x, y = st.columns(2)
+                with left:
+                    st.markdown("**OBJECT DISTRIBUTION**")
+                    st.bar_chart(detections["Object"].value_counts())
 
-                with x:
+                with right:
+                    st.markdown("**EXPORT VIDEO REPORT**")
+
                     st.download_button(
-                        "DOWNLOAD DETECTION CSV",
+                        "↓ DOWNLOAD CSV REPORT",
                         detections.to_csv(index=False),
                         "video_detection_report.csv",
                         "text/csv"
                     )
 
-                with y:
-                    st.download_button(
-                        "DOWNLOAD TRACKING SUMMARY",
-                        track_summary.to_csv(index=False),
-                        "tracking_summary.csv",
-                        "text/csv"
-                    )
-
                 st.download_button(
-                    "DOWNLOAD PROCESSED VIDEO",
+                    "↓ DOWNLOAD PROCESSED VIDEO",
                     processed_video,
-                    "tracked_video.mp4",
+                    "detected_video.mp4",
                     "video/mp4"
                 )
 
             else:
-                st.warning("No objects detected in this video.")
+                st.warning("No objects detected in the video.")
 
     else:
         st.markdown("""
@@ -975,10 +952,8 @@ elif page == "Video Detection":
 
 
 # ==========================================
-# 9. ANALYTICS PAGE
+# 10. ANALYTICS PAGE
 # ==========================================
-
-
 
 elif page == "Analytics":
 
@@ -990,8 +965,6 @@ elif page == "Analytics":
 
     image_df = st.session_state.image_detections
     video_df = st.session_state.video_detections
-
-    # Prepare data
 
     available = []
 
@@ -1018,14 +991,19 @@ elif page == "Analytics":
 
         combined = pd.concat(available, ignore_index=True)
 
-        # Summary
-
         total = len(combined)
         unique = combined["Object"].nunique()
         average = combined["Confidence"].mean()
 
-        image_count = len(image_df) if image_df is not None else 0
-        video_count = len(video_df) if video_df is not None else 0
+        image_count = (
+            len(image_df) if image_df is not None else 0
+        )
+
+        video_count = (
+            len(video_df) if video_df is not None else 0
+        )
+
+        source_count = len(available)
 
         st.markdown("### PERFORMANCE OVERVIEW")
 
@@ -1034,11 +1012,9 @@ elif page == "Analytics":
         c1.metric("TOTAL OBJECTS", total)
         c2.metric("UNIQUE CATEGORIES", unique)
         c3.metric("AVERAGE CONFIDENCE", f"{average:.2f}%")
-        c4.metric("DATA SOURCES", "02")
+        c4.metric("DATA SOURCES", source_count)
 
         st.divider()
-
-        # Object frequency
 
         st.markdown("### 01 / OBJECT FREQUENCY")
 
@@ -1048,8 +1024,6 @@ elif page == "Analytics":
             object_counts,
             color="#A6ED58"
         )
-
-        # Confidence distribution
 
         st.divider()
 
@@ -1070,17 +1044,12 @@ elif page == "Analytics":
             include_lowest=True
         )
 
-        confidence_counts = (
-            confidence_bins.value_counts()
-            .sort_index()
-        )
+        confidence_counts = confidence_bins.value_counts().sort_index()
 
         st.bar_chart(
             confidence_counts,
             color="#B5D98B"
         )
-
-        # Source comparison
 
         st.divider()
 
@@ -1093,12 +1062,10 @@ elif page == "Analytics":
             st.metric("IMAGE DETECTIONS", image_count)
             st.metric("VIDEO DETECTIONS", video_count)
 
-            source_counts = pd.Series(
-                {
-                    "Image": image_count,
-                    "Video": video_count
-                }
-            )
+            source_counts = pd.Series({
+                "Image": image_count,
+                "Video": video_count
+            })
 
             st.bar_chart(
                 source_counts,
@@ -1128,8 +1095,6 @@ elif page == "Analytics":
                 hide_index=True
             )
 
-        # Complete records
-
         st.divider()
 
         st.markdown("### 04 / COMPLETE DETECTION RECORDS")
@@ -1147,8 +1112,9 @@ elif page == "Analytics":
             "text/csv"
         )
 
+
 # ==========================================
-# 10. DETECTION HISTORY PAGE
+# 11. DETECTION HISTORY PAGE
 # ==========================================
 
 elif page == "Detection History":
@@ -1171,8 +1137,13 @@ elif page == "Detection History":
         total_scans = len(history_df)
         total_objects = int(history_df["total_objects"].sum())
 
-        image_scans = len(history_df[history_df["source"] == "Image"])
-        video_scans = len(history_df[history_df["source"] == "Video"])
+        image_scans = len(
+            history_df[history_df["source"] == "Image"]
+        )
+
+        video_scans = len(
+            history_df[history_df["source"] == "Video"]
+        )
 
         c1, c2, c3, c4 = st.columns(4)
 
@@ -1199,9 +1170,7 @@ elif page == "Detection History":
 
         with left:
             st.markdown("**SCAN TYPES**")
-            st.bar_chart(
-                history_df["source"].value_counts()
-            )
+            st.bar_chart(history_df["source"].value_counts())
 
         with right:
             st.markdown("**OBJECTS PER SCAN**")
@@ -1228,20 +1197,20 @@ elif page == "Detection History":
         )
 
         if st.button("CLEAR DETECTION HISTORY"):
+
             if confirm_delete:
                 clear_history()
                 st.success("Detection history cleared.")
                 st.rerun()
+
             else:
-                st.warning("Please confirm before clearing history.")
+                st.warning(
+                    "Please confirm before clearing history."
+                )
 
 
 # ==========================================
-# 11. ABOUT PROJECT PAGE
-# ==========================================
-
-# ==========================================
-# 10. ABOUT PROJECT PAGE
+# 12. ABOUT PROJECT PAGE
 # ==========================================
 
 elif page == "About Project":
@@ -1316,7 +1285,7 @@ elif page == "About Project":
 
 
 # ==========================================
-# 11. FOOTER
+# 13. FOOTER
 # ==========================================
 
 st.markdown("---")
